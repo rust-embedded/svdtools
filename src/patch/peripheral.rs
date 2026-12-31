@@ -787,8 +787,7 @@ pub(crate) trait RegisterBlockExt: Name {
         let prefix = if dim.dim > 1 || matches!(zeroindex, Some(true)) {
             if let Some(true) = noprefix {
                 return Err(anyhow!(
-                    "Cannot expand cluster {}:{} with multiple elements with noprefix",
-                    bpath,
+                    "Cannot expand cluster {bpath}:{} with multiple elements with noprefix",
                     ctag.name
                 ));
             }
@@ -805,16 +804,11 @@ pub(crate) trait RegisterBlockExt: Name {
                         return Err(anyhow!("Cannot expand cluster {}:{} with multiple elements that has a dim_index with a number of elements unequal to dim length. _modify cluster dim or index before expanding cluster", bpath, ctag.name));
                     } else {
                         format!(
-                            "{}{}",
-                            &ctag.name.replace(
+                            "{}{post_index_delim}",
+                            ctag.name.replace(
                                 "%s",
-                                &format!(
-                                    "{}{}",
-                                    pre_index_delim,
-                                    &dim_index[n_dim as usize].to_string()
-                                )
+                                &format!("{}{}", pre_index_delim, dim_index[n_dim as usize])
                             ),
-                            post_index_delim
                         )
                     }
                 }
@@ -823,34 +817,24 @@ pub(crate) trait RegisterBlockExt: Name {
                         return Err(anyhow!("Cannot expand cluster {}:{} with multiple elements that has a dim_index with a number of elements unequal to dim length. _modify cluster dim or index before expanding cluster ", bpath, ctag.name));
                     } else {
                         format!(
-                            "{}{}",
-                            &ctag.name.replace(
+                            "{}{post_index_delim}",
+                            ctag.name.replace(
                                 r#"%s"#,
-                                &format!(
-                                    "{}{}",
-                                    pre_index_delim,
-                                    &dim_index[n_dim as usize].to_string()
-                                )
+                                &format!("{pre_index_delim}{}", dim_index[n_dim as usize])
                             ),
-                            post_index_delim
                         )
                     }
                 }
                 (None, Some(_), _) => {
                     format!(
                         "{}{}",
-                        &ctag.name.replace(
-                            r#"[%s]"#,
-                            &format!("{}{}", pre_index_delim, &n_dim.to_string())
-                        ),
+                        ctag.name
+                            .replace(r#"[%s]"#, &format!("{pre_index_delim}{n_dim}")),
                         post_index_delim
                     )
                 }
                 (None, None, _) => {
-                    format!(
-                        "{}{}{}{}",
-                        ctag.name, pre_index_delim, n_dim, post_index_delim
-                    )
+                    format!("{}{pre_index_delim}{n_dim}{post_index_delim}", ctag.name)
                 }
             }
         } else {
@@ -860,13 +844,13 @@ pub(crate) trait RegisterBlockExt: Name {
             // the cluster is a single element and zeroindex is false, so we will skip adding an index
             match (has_bracket_delim, has_nobracket_delim) {
                 (Some(_), _) => {
-                    format!("{}{}", &ctag.name.replace(r#"[%s]"#, ""), post_index_delim)
+                    format!("{}{post_index_delim}", ctag.name.replace(r#"[%s]"#, ""))
                 }
                 (None, Some(_)) => {
-                    format!("{}{}", &ctag.name.replace(r#"%s"#, ""), post_index_delim)
+                    format!("{}{post_index_delim}", ctag.name.replace(r#"%s"#, ""))
                 }
                 (None, None) => {
-                    format!("{}{}", &ctag.name, post_index_delim)
+                    format!("{}{post_index_delim}", ctag.name)
                 }
             }
         };
@@ -1913,7 +1897,7 @@ fn collect_in_cluster(
             }
             reg.address_offset -= address_offset;
             if reg.address_offset >= dim_increment {
-                return Err(anyhow!("Register {} addressOffset={} is out of cluster {cpath} dimIncrement = {dim_increment}", &reg.name, reg.address_offset));
+                return Err(anyhow!("Register {} addressOffset={} is out of cluster {cpath} dimIncrement = {dim_increment}", reg.name, reg.address_offset));
             }
             children.push(RegisterCluster::Register(reg));
         }

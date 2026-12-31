@@ -128,18 +128,15 @@ impl<'a> Iterator for OverStringIter<'a> {
                     self.1 = Some(0);
                 }
                 Some(n) => {
-                    if let Some(v) = self.0.as_vec() {
-                        if *n == v.len() {
-                            return None;
-                        }
-                        if let Some(res) = &v[*n].as_str() {
-                            *n += 1;
-                            return Some(res);
-                        }
-                        *n += 1;
-                    } else {
+                    let v = self.0.as_vec()?;
+                    if *n == v.len() {
                         return None;
                     }
+                    if let Some(res) = &v[*n].as_str() {
+                        *n += 1;
+                        return Some(res);
+                    }
+                    *n += 1;
                 }
             }
         }
@@ -215,12 +212,8 @@ where
         Ok(OptIter::new(match yaml {
             None => None,
             Some(Yaml::String(_)) => Some(OverStringIter(yaml.unwrap(), None)),
-            Some(Yaml::Array(y)) => {
-                if y.iter().all(|x| x.as_str().is_some()) {
-                    Some(OverStringIter(yaml.unwrap(), None))
-                } else {
-                    return Err(anyhow!("`{k:?}` requires string value or array of strings"));
-                }
+            Some(Yaml::Array(y)) if y.iter().all(|x| x.as_str().is_some()) => {
+                Some(OverStringIter(yaml.unwrap(), None))
             }
             _ => return Err(anyhow!("`{k:?}` requires string value or array of strings")),
         }))
