@@ -416,7 +416,9 @@ impl RegisterExt for Register {
         let (dim, info) = if let Some(dpath) = fderive.as_str() {
             (
                 None,
-                FieldInfo::builder().derived_from(Some(make_path(dpath, rpath))),
+                FieldInfo::builder()
+                    .enumerated_values(Vec::new())
+                    .derived_from(Some(make_path(dpath, rpath))),
             )
         } else if let Some(hash) = fderive.as_hash() {
             let dpath = hash.get_str("_from")?.ok_or_else(|| {
@@ -424,7 +426,9 @@ impl RegisterExt for Register {
             })?;
             (
                 make_dim_element(hash)?,
-                make_field(hash, Some(rpath))?.derived_from(Some(make_path(dpath, rpath))),
+                make_field(hash, Some(rpath))?
+                    .enumerated_values(Vec::new())
+                    .derived_from(Some(make_path(dpath, rpath))),
             )
         } else {
             return Err(anyhow!("derive: incorrect syntax for {fspec}"));

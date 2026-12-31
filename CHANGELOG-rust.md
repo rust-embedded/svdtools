@@ -5,6 +5,8 @@ This changelog tracks the Rust `svdtools` project. See
 
 ## [Unreleased]
 
+* Clean `enumeratedValues` when `_derive` field
+
 ## [v0.5.0] 2025-05-25
 
 * Add `bin` feature (enabled by default), make some dependencies optional
